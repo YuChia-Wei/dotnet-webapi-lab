@@ -1,4 +1,4 @@
-using dotnetLab.BuildingBlocks.Domain;
+using ArchPrecept.Contracts.Domain;
 
 namespace dotnetLab.Domain.Orders.Events;
 
@@ -7,5 +7,9 @@ namespace dotnetLab.Domain.Orders.Events;
 /// </summary>
 public record OrderLineAdded(Guid OrderId, Guid ProductId, string ProductName, decimal UnitPrice, int Quantity) : IDomainEvent
 {
-    public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    /// <inheritdoc />
+    public Guid EventId { get; init; } = Guid.NewGuid();
+
+    /// <inheritdoc />
+    public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
 }

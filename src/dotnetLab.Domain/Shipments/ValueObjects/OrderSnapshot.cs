@@ -1,4 +1,4 @@
-using dotnetLab.BuildingBlocks.Domain;
+using ArchPrecept.Contracts.Domain;
 
 namespace dotnetLab.Domain.Shipments.ValueObjects;
 
@@ -6,7 +6,7 @@ namespace dotnetLab.Domain.Shipments.ValueObjects;
 /// 訂單快照 Value Object
 /// 這是一個不可變的值物件，代表訂單的關鍵資訊
 /// </summary>
-public record OrderSnapshot : ValueObjectBase
+public record OrderSnapshot : IValueObject
 {
     public OrderSnapshot(
         Guid orderId,
@@ -30,14 +30,14 @@ public record OrderSnapshot : ValueObjectBase
     /// <summary>
     /// 驗證訂單快照資料的有效性
     /// </summary>
-    protected override void ValidateSelf()
+    protected virtual void ValidateSelf()
     {
-        if (IsEmpty(this.OrderId))
+        if (this.OrderId == Guid.Empty)
         {
             throw new ArgumentException("訂單ID不能為空", nameof(this.OrderId));
         }
 
-        if (IsNullOrWhitespace(this.CustomerName))
+        if (string.IsNullOrWhiteSpace(this.CustomerName))
         {
             throw new ArgumentException("客戶名稱不能為空", nameof(this.CustomerName));
         }
