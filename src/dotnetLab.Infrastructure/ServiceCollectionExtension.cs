@@ -11,6 +11,7 @@ using dotnetLab.Persistence.Metadata.SampleDb;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Wolverine;
 
 namespace dotnetLab.Infrastructure;
 
@@ -28,6 +29,17 @@ public static class ServiceCollectionExtension
         serviceCollection.AddShipmentRepository();
         serviceCollection.AddProductRepository();
         serviceCollection.AddInventoryRepository();
+
+        // Wolverine 產生的 handler 位於另一個組件，透過目前的 DI scope 取得內部實作。
+        serviceCollection.ConfigureWolverine(options =>
+        {
+            options.CodeGeneration.AlwaysUseServiceLocationFor<ISimpleDocumentRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IDomainEventDispatcher>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IOrderRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IShipmentRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IProductRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<IInventoryRepository>();
+        });
 
         return serviceCollection;
     }
