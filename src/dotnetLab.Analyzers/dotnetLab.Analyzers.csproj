@@ -15,12 +15,12 @@
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 
     <!-- 版本資訊 -->
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Authors>YuChia</Authors>
-    <Description>DDD 領域驅動設計的程式碼分析器</Description>
-    <PackageReleaseNotes>初版發布，包含值物件相關規範檢查</PackageReleaseNotes>
+    <Description>dotnetLab 專案專用 Roslyn 分析器範例</Description>
+    <PackageReleaseNotes>以 LAB001 示範 Web API 請求模型命名。值物件規則由 ArchPrecept 提供。</PackageReleaseNotes>
     <Copyright>Copyright © 2026</Copyright>
-    <PackageTags>DDD;Analyzers;Domain-Driven Design</PackageTags>
+    <PackageTags>Roslyn;Analyzers;Naming</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

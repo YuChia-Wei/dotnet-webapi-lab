@@ -2,4 +2,8 @@
   <PropertyGroup>
     <ArchPreceptVersion>0.1.0-preview.1</ArchPreceptVersion>
   </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'dotnetLab.Analyzers' and '$(MSBuildProjectName)' != 'dotnetLab.Tests'">
+    <PackageReference Include="ArchPrecept.Analyzers.Core" Version="[$(ArchPreceptVersion)]" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)archprecept.repository.xml" />
+  </ItemGroup>
 </Project>

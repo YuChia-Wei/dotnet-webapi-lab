@@ -68,6 +68,8 @@ docker run --rm --name kc-export --volumes-from keycloak -v ./keycloak/backup:/t
 
 ArchPrecept 從 NuGet.org 還原，版本集中在 [src/Directory.Build.props](src/Directory.Build.props)。Domain 的聚合、子實體、值物件與領域事件使用 `ArchPrecept.Contracts.Domain`。Application 透過 `ArchPrecept.Contracts.Application` 的 `IDomainEventDispatcher` 分派已儲存的文件更新事件，Infrastructure 使用目前宿主的 Wolverine 本機路由遞送事件。
 
+產品專案在編譯時載入同版的 `ArchPrecept.Analyzers.Core`。[共用設定](src/archprecept.repository.xml) 啟用 `core`、`ddd` 與 `web-api`，透過契約型別辨識領域角色。值物件的可變狀態與實體參考分別由 `DBA1018`、`DBA1019` 檢查。
+
 新事件會保留 `EventId` 與 UTC `OccurredOn`。讀取缺少這些欄位的舊文件事件時，會在當次反序列化補值。若使用 `EventId` 去重，需保存補值後的資料，才能讓同一筆舊訊息重讀時沿用相同 ID。
 
 ```powershell
@@ -174,7 +176,7 @@ dotnetLab Solution
 
 開發輔助工具與分析器：
 
-- ：Roslyn 程式碼分析器，提供 DDD 相關規則檢查 **dotnetLab.Analyzers**
+- [dotnetLab.Analyzers](src/dotnetLab.Analyzers/README.md) 示範如何為 Web API 請求模型撰寫專案專用的命名規則。
 
 #### 6. Tests（測試專案）
 
@@ -199,7 +201,7 @@ dotnetLab Solution
 
 - **資料持久化**：採用 Entity Framework Core 與 Dapper 混合方式
 - **API 介面**：同時支援 REST API 與 gRPC 服務
-- **程式碼品質**：使用自訂 Roslyn 分析器強制領域設計規範
+- **程式碼品質**：使用 ArchPrecept Roslyn 分析器檢查領域與架構規範
 - **監控與可觀測性**：整合日誌、指標與追蹤功能
 
 本架構設計旨在確保系統的可維護性、可測試性與可擴展性，使團隊能夠專注於領域邏輯，同時便於技術演進。
