@@ -30,7 +30,7 @@ public class ApiResponseWrappingFilter : IResultFilter
             var wrappedResponse = new ApiResponse<object?>
             {
                 Id = traceId,
-                ApiVersion = context.HttpContext.ApiVersioningFeature().RawRequestedApiVersion,
+                ApiVersion = context.HttpContext.ApiVersioningFeature.RawRequestedApiVersion,
                 RequestPath = $"{context.HttpContext.Request.Path}.{context.HttpContext.Request.Method}",
                 Data = successObjectResult?.Value
             };
@@ -53,7 +53,7 @@ public class ApiResponseWrappingFilter : IResultFilter
             var wrappedResponse = new ApiResponse<ApiErrorInformation>
             {
                 Id = traceId,
-                ApiVersion = context.HttpContext.ApiVersioningFeature().RawRequestedApiVersion,
+                ApiVersion = context.HttpContext.ApiVersioningFeature.RawRequestedApiVersion,
                 RequestPath = $"{context.HttpContext.Request.Path}.{context.HttpContext.Request.Method}",
                 Data = apiErrorInformation
             };

@@ -19,7 +19,7 @@ public static class ExceptionContextExtensions
         {
             // 取得該次錯誤時的追蹤編號以便設定在 error information 中
             Id = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString(),
-            ApiVersion = context.HttpContext.ApiVersioningFeature().RawRequestedApiVersion,
+            ApiVersion = context.HttpContext.ApiVersioningFeature.RawRequestedApiVersion,
             RequestPath = $"{context.HttpContext.Request.Path}.{context.HttpContext.Request.Method}",
 
             // 利用擴充方法來將例外資料轉為專用的錯誤回應資訊

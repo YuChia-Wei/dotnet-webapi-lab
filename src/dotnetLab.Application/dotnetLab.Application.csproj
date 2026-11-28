@@ -13,8 +13,8 @@
 
   <ItemGroup>
     <PackageReference Include="ArchPrecept.Contracts.Application" Version="[$(ArchPreceptVersion)]" />
-    <PackageReference Include="WolverineFx" Version="5.17.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="WolverineFx" Version="6.66.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

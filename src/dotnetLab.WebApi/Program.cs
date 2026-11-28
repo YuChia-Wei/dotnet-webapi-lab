@@ -185,7 +185,7 @@ app.UseExceptionHandler(applicationBuilder =>
         {
             // 取得該次錯誤時的追蹤編號以便設定在 error information 中
             Id = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString(),
-            ApiVersion = context.ApiVersioningFeature().RawRequestedApiVersion,
+            ApiVersion = context.ApiVersioningFeature.RawRequestedApiVersion,
             RequestPath = $"{context.Request.Path}.{context.Request.Method}",
             Data = exception.GetApiErrorInformation()
         };
