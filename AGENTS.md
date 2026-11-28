@@ -13,9 +13,8 @@ This repository is guided by Domain-Driven Design (DDD), Clean Architecture, and
 ## Project Structure and Layers
 The solution follows the principles of Clean Architecture and Domain-Driven Design. The project structure reflects this with a clear separation of concerns into the following layers:
 
-- **`dotnetLab.BuildingBlocks.Domain`**: Contains the fundamental building blocks of the domain layer, such as base classes for entities (`IDomainEntity`), value objects (`IValueObject`), aggregates (`IAggregateRoot`), and repositories (`IRepository`). It has no dependencies on other project layers.
-- **`dotnetLab.Domain`**: This is the core of the application. It contains the domain entities, value objects, aggregates, and domain events that model the business domain. It depends only on `dotnetLab.BuildingBlocks.Domain`.
-- **`dotnetLab.Application`**: This layer holds the application logic. It orchestrates the domain objects to perform specific use cases. It contains application services, commands, queries, and Data Transfer Objects (DTOs). It depends on the `Domain` layer.
+- **`dotnetLab.Domain`**: Contains the domain entities, value objects, aggregates, and events. Use `ArchPrecept.Contracts.Domain` for their shared contracts. The package version is pinned in `src/Directory.Build.props`.
+- **`dotnetLab.Application`**: Orchestrates domain objects in application services, commands, and queries. It uses `ArchPrecept.Contracts.Application.IDomainEventDispatcher` for domain event dispatch after a successful document update.
 - **`dotnetLab.Infrastructure`**: Implements interfaces defined in the `Application` and `Domain` layers. It deals with external concerns like file systems, external APIs, or message queues.
 - **`dotnetLab.Persistence.*`**: This layer is responsible for data persistence. It contains implementations of the repository interfaces defined in the `Domain` layer, typically using an ORM like Entity Framework Core.
 - **`dotnetLab.WebApi`**: The presentation layer. It exposes the application's functionality as a RESTful API. It contains controllers that handle HTTP requests, delegate work to the `Application` layer, and return responses.

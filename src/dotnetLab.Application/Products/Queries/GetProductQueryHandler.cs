@@ -1,6 +1,6 @@
+using ArchPrecept.Contracts.Domain;
 using dotnetLab.Application.Products.Dtos;
 using dotnetLab.Application.Products.Ports.Out;
-using dotnetLab.BuildingBlocks.Domain;
 
 namespace dotnetLab.Application.Products.Queries;
 
@@ -24,13 +24,12 @@ public class GetProductQueryHandler
     /// </summary>
     public async ValueTask<ProductDto?> Handle(GetProductQuery request, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var product = await this._productRepository.GetAsync(request.ProductId);
         if (product == null)
         {
             return null;
         }
-
-        var domainEvents = product.DomainEvents.Where(o => o is ProductionDomainEvent);
 
         var dto = new ProductDto
         {
@@ -46,10 +45,12 @@ public class GetProductQueryHandler
     }
 }
 
+/// <summary>記錄商品相關領域事件的身分及發生時間。</summary>
 public record ProductionDomainEvent : IDomainEvent
 {
-    /// <summary>
-    /// 事件發生的時間
-    /// </summary>
-    public DateTime OccurredOn { get; }
+    /// <inheritdoc />
+    public Guid EventId { get; init; } = Guid.NewGuid();
+
+    /// <inheritdoc />
+    public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
 }

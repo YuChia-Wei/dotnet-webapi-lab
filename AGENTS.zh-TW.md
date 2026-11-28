@@ -13,9 +13,8 @@
 ## 專案結構與分層
 本解決方案遵循 Clean Architecture 和 Domain-Driven Design 的原則。專案結構反映了這一點，將關注點明確分離到以下幾個層次：
 
-- **`dotnetLab.BuildingBlocks.Domain`**: 包含領域層的基本建構模塊，例如實體 (`IDomainEntity`)、值物件 (`IValueObject`)、聚合 (`IAggregateRoot`) 和儲存庫 (`IRepository`) 的基礎類別。它不依賴於任何其他專案層。
-- **`dotnetLab.Domain`**: 這是應用程式的核心。它包含模型化業務領域的領域實體、值物件、聚合和領域事件。它僅依賴於 `dotnetLab.BuildingBlocks.Domain`。
-- **`dotnetLab.Application`**: 此層包含應用程式邏輯。它協調領域物件以執行特定的使用案例。它包含應用程式服務、命令、查詢和資料傳輸物件 (DTO)。它依賴於 `Domain` 層。
+- **`dotnetLab.Domain`** 包含領域實體、值物件、聚合與領域事件，共用契約來自 `ArchPrecept.Contracts.Domain`。套件版本固定在 `src/Directory.Build.props`。
+- **`dotnetLab.Application`** 透過應用服務、命令與查詢協調領域物件。文件更新儲存成功後，以 `ArchPrecept.Contracts.Application.IDomainEventDispatcher` 分派領域事件。
 - **`dotnetLab.Infrastructure`**: 實作在 `Application` 和 `Domain` 層中定義的介面。它處理外部問題，如檔案系統、外部 API 或訊息佇列。
 - **`dotnetLab.Persistence.*`**: 此層負責資料持久化。它包含在 `Domain` 層中定義的儲存庫介面的實作，通常使用像 Entity Framework Core 這樣的 ORM。
 - **`dotnetLab.WebApi`**: 展示層。它將應用程式的功能公開為 RESTful API。它包含處理 HTTP 請求、將工作委派給 `Application` 層並返回回應的控制器。

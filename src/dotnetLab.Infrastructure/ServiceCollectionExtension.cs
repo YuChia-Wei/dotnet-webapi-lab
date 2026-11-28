@@ -1,9 +1,11 @@
+using ArchPrecept.Contracts.Application;
 using dotnetLab.Application.Inventories.Ports.Out;
 using dotnetLab.Application.Orders.Ports.Out;
 using dotnetLab.Application.Products.Ports.Out;
 using dotnetLab.Application.Shipments.Ports.Out;
 using dotnetLab.Application.SimpleDocument.Ports.Out;
 using dotnetLab.Infrastructure.Factories;
+using dotnetLab.Infrastructure.Messaging;
 using dotnetLab.Infrastructure.Repositories;
 using dotnetLab.Persistence.Metadata.SampleDb;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +23,7 @@ public static class ServiceCollectionExtension
         // serviceCollection.AddDbConnectionFactory();
 
         serviceCollection.AddSimpleDocumentRepository();
+        serviceCollection.AddScoped<IDomainEventDispatcher, WolverineDomainEventDispatcher>();
         serviceCollection.AddOrderRepository();
         serviceCollection.AddShipmentRepository();
         serviceCollection.AddProductRepository();
