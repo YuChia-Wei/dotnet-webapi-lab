@@ -72,8 +72,8 @@ ArchPrecept 從 NuGet.org 還原，版本集中在 [src/Directory.Build.props](s
 
 | 能力 | 本專案的採用方式 |
 | --- | --- |
-| Domain 契約與值物件檢查 | 文件以 `IDomainEntity<int>` 公開原有的序號。訂單快照以不可變集合保存明細，供 `DBA1018`、`DBA1019` 檢查。 |
-| Application 儲存庫契約 | 訂單及貨運採用 `IAggregateRepository<TAggregate, Guid>` 的 `FindByIdAsync`／`SaveAsync`；商品與庫存採用 `IQueryRepository`，直接回傳查詢 DTO。四個 adapter 都接收取消權杖。文件儲存保留新增後回傳序號、更新後回傳成功與否的語意。 |
+| Domain 契約與值物件檢查 | 文件使用 `AggregateRoot<int>`，以既有序號載入與保存；gRPC 透過唯讀查詢 port 取得文件。訂單快照以不可變集合保存明細，供 `DBA1018`、`DBA1019` 檢查。 |
+| Application 儲存庫契約 | 訂單、貨運及文件採用 `IAggregateRepository` 的 `FindByIdAsync`／`SaveAsync`。文件用例在新增後回傳序號，更新成功才分派事件。文件、商品與庫存的查詢 port 採用 `IQueryRepository`，回傳查詢 DTO。 |
 | 程序內訊息 | Wolverine 透過 `IDomainEventDispatcher` 分派已儲存的事件。`DBA1011` 檢查同一 handler 是否混合 command 與 query。 |
 | 架構測試範本 | 使用 `ap-boundary-test` 檢查 Domain → Application 及 Application → SampleDb 兩條禁止的直接組件相依。 |
 

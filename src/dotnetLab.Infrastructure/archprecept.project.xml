@@ -1,0 +1,5 @@
+<ArchPrecept version="1">
+  <Expected type="dotnetLab.Infrastructure.Repositories.OrderMockRepository" role="aggregate-repository" />
+  <Expected type="dotnetLab.Infrastructure.Repositories.SimpleDocumentRepository" role="aggregate-repository" />
+  <Expected type="dotnetLab.Infrastructure.Repositories.GrpcSampleDataRepository" role="query-repository" />
+</ArchPrecept>

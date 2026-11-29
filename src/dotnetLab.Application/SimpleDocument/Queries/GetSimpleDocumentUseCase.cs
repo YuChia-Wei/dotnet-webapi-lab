@@ -11,19 +11,13 @@ public interface IGetSimpleDocumentUseCase
 }
 
 /// <summary>取得文件。</summary>
-public sealed class GetSimpleDocumentUseCase(ISimpleDocumentRepository simpleDocumentRepository) : IGetSimpleDocumentUseCase
+public sealed class GetSimpleDocumentUseCase(ISimpleDocumentQueryRepository repository) : IGetSimpleDocumentUseCase
 {
     /// <inheritdoc />
     public async Task<SimpleDocumentDto> ExecuteAsync(int serialId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var sampleData = await simpleDocumentRepository.GetAsync(serialId);
-
-        return new SimpleDocumentDto
-        {
-            SerialId = sampleData!.SerialId,
-            Description = sampleData.Description,
-            DocumentNum = sampleData.DocumentNum
-        };
+        return await repository.GetAsync(serialId, cancellationToken)
+               ?? throw new KeyNotFoundException($"找不到文件 {serialId}。");
     }
 }

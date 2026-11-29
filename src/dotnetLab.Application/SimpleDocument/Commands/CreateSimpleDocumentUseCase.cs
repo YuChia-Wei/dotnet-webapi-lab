@@ -22,6 +22,7 @@ public sealed class CreateSimpleDocumentUseCase(ISimpleDocumentRepository simple
         cancellationToken.ThrowIfCancellationRequested();
         var sampleData = new SimpleDocumentEntity(input.DocumentNum, input.Description);
 
-        return await simpleDocumentRepository.SaveAsync(sampleData);
+        await simpleDocumentRepository.SaveAsync(sampleData, cancellationToken);
+        return sampleData.Id;
     }
 }

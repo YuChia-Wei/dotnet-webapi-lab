@@ -17,4 +17,6 @@
   <Expected type="dotnetLab.Application.SimpleDocument.Commands.UpdateSimpleDocumentDescriptionUseCase" role="use-case" />
   <Expected type="dotnetLab.Application.SimpleDocument.Queries.GetSimpleDocumentUseCase" role="use-case" />
   <Expected type="dotnetLab.Application.SimpleDocument.Queries.SimpleDataQueryHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Ports.Out.ISimpleDocumentRepository" role="aggregate-repository" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Ports.Out.ISimpleDocumentQueryRepository" role="query-repository" />
 </ArchPrecept>

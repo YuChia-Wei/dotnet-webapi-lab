@@ -1,72 +1,49 @@
-using System.Data;
 using Dapper;
 using dotnetLab.Application.SimpleDocument.Ports.Out;
 using dotnetLab.Domain.SampleDoc;
-using dotnetLab.Infrastructure.Enums;
 using dotnetLab.Persistence.Metadata.SampleDb;
 using dotnetLab.Persistence.Metadata.SampleDb.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace dotnetLab.Infrastructure.Repositories;
 
-/// <summary>
-/// Simple Document Repository
-/// </summary>
-internal class SimpleDocumentRepository : ISimpleDocumentRepository
+/// <summary>透過 Dapper 載入文件，以 EF Core 保存聚合狀態。</summary>
+internal class SimpleDocumentRepository(SampleDbContext dbContext) : ISimpleDocumentRepository
 {
-    private readonly IDbConnection _dbConnection;
-    private readonly SampleDbContext _dbContext;
-
-    public SimpleDocumentRepository(Func<DbInstanceEnum, IDbConnection> dbConnectFunc, SampleDbContext dbContext)
+    /// <inheritdoc />
+    public async Task<SimpleDocumentEntity?> FindByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        this._dbContext = dbContext;
-        this._dbConnection = dbConnectFunc.Invoke(DbInstanceEnum.SamplePostgreSQL);
+        const string Sql = """SELECT "SerialId", "DocumentNum", "Description" FROM "dbo"."SimpleDocument" WHERE "SerialId" = @id""";
+        var command = new CommandDefinition(Sql, new { id }, cancellationToken: cancellationToken);
+        var document = await dbContext.Database.GetDbConnection().QuerySingleOrDefaultAsync<SimpleDocument>(command);
+        return document is null ? null : new SimpleDocumentEntity(document.DocumentNum, document.Description, document.SerialId);
     }
 
-    /// <summary>
-    /// 用 Dapper 取得資料
-    /// </summary>
-    /// <param name="serialId"></param>
-    /// <returns></returns>
-    public async Task<SimpleDocumentEntity?> GetAsync(int serialId)
+    /// <inheritdoc />
+    public async Task SaveAsync(SimpleDocumentEntity aggregate, CancellationToken cancellationToken = default)
     {
-        var tempSql = "select * from SimpleDocument where serialId = @serialId";
-
-        var parameter = new DynamicParameters();
-        parameter.Add("serialId", serialId);
-
-        var result = await this._dbConnection.QueryFirstOrDefaultAsync<SimpleDocumentEntity>(tempSql, parameter);
-
-        return result;
-        // return new SimpleDocumentEntity { SerialId = result.SerialId, Description = result.Description, DocumentNum = result.DocumentNum };
-    }
-
-    /// <summary>
-    /// 用 EFCore 存檔
-    /// </summary>
-    /// <param name="simpleDocument"></param>
-    /// <returns></returns>
-    public async Task<int> SaveAsync(SimpleDocumentEntity simpleDocument)
-    {
-        var document = new SimpleDocument
+        if (aggregate.Id == 0)
         {
-            Description = simpleDocument.Description,
-            DocumentNum = simpleDocument.DocumentNum
-        };
+            var document = new SimpleDocument { DocumentNum = aggregate.DocumentNum, Description = aggregate.Description };
+            dbContext.SimpleDocuments.Add(document);
+            try
+            {
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+            finally
+            {
+                dbContext.Entry(document).State = EntityState.Detached;
+            }
 
-        this._dbContext.SimpleDocuments.Add(document);
+            aggregate.AssignSerialId(document.SerialId);
+            return;
+        }
 
-        await this._dbContext.SaveChangesAsync();
-
-        return simpleDocument.SerialId;
-    }
-
-    /// <summary>
-    /// 儲存文件
-    /// </summary>
-    /// <param name="sampleTable"></param>
-    /// <returns></returns>
-    public async Task<bool> UpdateAsync(SimpleDocumentEntity sampleTable)
-    {
-        throw new NotImplementedException();
+        var affected = await dbContext.SimpleDocuments.Where(document => document.SerialId == aggregate.Id)
+                                      .ExecuteUpdateAsync(update => update.SetProperty(document => document.Description, aggregate.Description), cancellationToken);
+        if (affected == 0)
+        {
+            throw new KeyNotFoundException($"文件 {aggregate.Id} 已不存在。");
+        }
     }
 }

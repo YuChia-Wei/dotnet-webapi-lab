@@ -22,23 +22,26 @@ public sealed class UpdateSimpleDocumentDescriptionUseCase(
     public async Task<bool> ExecuteAsync(UpdateSimpleDocumentDescriptionInput input, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var simpleDocumentEntity = await simpleDocumentRepository.GetAsync(input.SerialId);
+        var simpleDocumentEntity = await simpleDocumentRepository.FindByIdAsync(input.SerialId, cancellationToken);
 
         if (simpleDocumentEntity is null)
         {
             return false;
         }
 
-        var @event = simpleDocumentEntity.UpdateDescription(input.Description);
-
-        var isUpdateSuccess = await simpleDocumentRepository.UpdateAsync(simpleDocumentEntity);
-
-        if (isUpdateSuccess)
+        simpleDocumentEntity.UpdateDescription(input.Description);
+        try
         {
-            // 儲存庫已回報更新成功，此時即使呼叫端取消，仍須分派已發生的事件。
-            await eventDispatcher.DispatchAsync([@event], CancellationToken.None);
+            await simpleDocumentRepository.SaveAsync(simpleDocumentEntity, cancellationToken);
+        }
+        catch (KeyNotFoundException)
+        {
+            return false;
         }
 
-        return isUpdateSuccess;
+        // 儲存已完成，呼叫端取消也須分派這次變更。
+        await eventDispatcher.DispatchAsync(simpleDocumentEntity.DomainEvents, CancellationToken.None);
+        simpleDocumentEntity.ClearDomainEvents();
+        return true;
     }
 }

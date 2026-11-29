@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using dotnetLab.Application;
 using dotnetLab.Application.SimpleDocument.Commands;
@@ -61,11 +63,10 @@ public sealed class DocumentEventDispatchTests
 
     private sealed class RejectingRepository : ISimpleDocumentRepository
     {
-        public Task<SimpleDocumentEntity?> GetAsync(int serialId) =>
-            Task.FromResult<SimpleDocumentEntity?>(new SimpleDocumentEntity { SerialId = serialId, DocumentNum = "A17" });
+        public Task<SimpleDocumentEntity?> FindByIdAsync(int id, CancellationToken cancellationToken = default) =>
+            Task.FromResult<SimpleDocumentEntity?>(new SimpleDocumentEntity("A17", null, id));
 
-        public Task<bool> UpdateAsync(SimpleDocumentEntity sampleTable) => Task.FromResult(false);
-
-        public Task<int> SaveAsync(SimpleDocumentEntity sampleTable) => throw new NotSupportedException();
+        public Task SaveAsync(SimpleDocumentEntity aggregate, CancellationToken cancellationToken = default) =>
+            throw new KeyNotFoundException("文件在儲存前已刪除。");
     }
 }

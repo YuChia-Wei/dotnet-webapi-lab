@@ -34,6 +34,7 @@ public static class ServiceCollectionExtension
         serviceCollection.ConfigureWolverine(options =>
         {
             options.CodeGeneration.AlwaysUseServiceLocationFor<ISimpleDocumentRepository>();
+            options.CodeGeneration.AlwaysUseServiceLocationFor<ISimpleDocumentQueryRepository>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IDomainEventDispatcher>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IOrderRepository>();
             options.CodeGeneration.AlwaysUseServiceLocationFor<IShipmentRepository>();
@@ -100,7 +101,8 @@ public static class ServiceCollectionExtension
 
         // serviceCollection.AddScoped<ISimpleDocumentRepository, SimpleDocumentRepository>();
 
-        // serviceCollection.AddScoped<ISimpleDocumentRepository, GrpcSampleDataRepository>();
+        serviceCollection.AddScoped<ISimpleDocumentQueryRepository, SimpleDocumentQueryRepository>();
+        // serviceCollection.AddScoped<ISimpleDocumentQueryRepository, GrpcSampleDataRepository>();
 
         return serviceCollection;
     }

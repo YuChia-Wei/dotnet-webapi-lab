@@ -1,30 +1,9 @@
+using ArchPrecept.Contracts.Application;
 using dotnetLab.Domain.SampleDoc;
 
 namespace dotnetLab.Application.SimpleDocument.Ports.Out;
 
-/// <summary>
-/// 範例資料 Repository
-/// </summary>
-public interface ISimpleDocumentRepository
+/// <summary>依文件序號載入與保存文件聚合。更新時若文件已刪除，SaveAsync 會擲出 KeyNotFoundException。</summary>
+public interface ISimpleDocumentRepository : IAggregateRepository<SimpleDocumentEntity, int>
 {
-    /// <summary>
-    /// 依據 serialId 取得資料
-    /// </summary>
-    /// <param name="serialId"></param>
-    /// <returns></returns>
-    Task<SimpleDocumentEntity?> GetAsync(int serialId);
-
-    /// <summary>
-    /// 儲存文件
-    /// </summary>
-    /// <param name="sampleTable"></param>
-    /// <returns></returns>
-    Task<int> SaveAsync(SimpleDocumentEntity sampleTable);
-
-    /// <summary>
-    /// 儲存文件
-    /// </summary>
-    /// <param name="sampleTable"></param>
-    /// <returns></returns>
-    Task<bool> UpdateAsync(SimpleDocumentEntity sampleTable);
 }
