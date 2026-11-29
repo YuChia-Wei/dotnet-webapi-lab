@@ -1,4 +1,4 @@
-﻿using dotnetLab.Application.SimpleDocument.Ports.Out;
+using dotnetLab.Application.SimpleDocument.Ports.Out;
 using dotnetLab.CrossCutting.Observability.Tracing;
 using dotnetLab.Domain.SampleDoc;
 
@@ -14,7 +14,7 @@ internal class MockDataRepository : ISimpleDocumentRepository
     /// <returns></returns>
     public Task<SimpleDocumentEntity?> GetAsync(int serialId)
     {
-        return Task.FromResult(new SimpleDocumentEntity
+        return Task.FromResult<SimpleDocumentEntity?>(new SimpleDocumentEntity
         {
             SerialId = serialId,
             Description = "for no db test",

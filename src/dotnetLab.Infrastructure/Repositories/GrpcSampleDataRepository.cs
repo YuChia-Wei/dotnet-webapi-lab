@@ -1,4 +1,4 @@
-﻿using dotnetLab.Application.SimpleDocument.Ports.Out;
+using dotnetLab.Application.SimpleDocument.Ports.Out;
 using dotnetLab.Domain.SampleDoc;
 using Grpc.Net.Client;
 using GrpcGreeterClient;
@@ -18,7 +18,8 @@ internal class GrpcSampleDataRepository : ISimpleDocumentRepository
         var sampleTable = new SimpleDocumentEntity
         {
             SerialId = serialId,
-            Description = result.Description
+            Description = result.Description,
+            DocumentNum = result.DocumentNum
         };
         return sampleTable;
     }

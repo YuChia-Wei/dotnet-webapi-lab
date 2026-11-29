@@ -8,9 +8,6 @@ namespace dotnetLab.Domain.Orders;
 /// </summary>
 public class OrderLine : BufferedDomainEntity<Guid>
 {
-    // 供 EF Core 等 ORM 使用的私有建構函式
-    private OrderLine() { }
-
     internal OrderLine(Guid orderId, Guid productId, string productName, decimal unitPrice, int quantity)
     {
         if (orderId == Guid.Empty)

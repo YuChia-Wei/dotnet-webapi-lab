@@ -8,6 +8,8 @@ public class SimpleDocumentEntity : IDomainEntity<int>
 {
     int IDomainEntity<int>.Id => this.SerialId;
 
+    /// <summary>以文件編號與選填敘述建立文件。</summary>
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     public SimpleDocumentEntity(string newDocumentNum, string? newDescription)
     {
         this.DocumentNum = newDocumentNum;
@@ -31,7 +33,7 @@ public class SimpleDocumentEntity : IDomainEntity<int>
     /// <summary>
     /// 文件編號
     /// </summary>
-    public string DocumentNum { get; set; } = string.Empty;
+    public required string DocumentNum { get; set; }
 
     public SimpleDocumentDescriptionUpdatedEvent UpdateDescription(string? description)
     {

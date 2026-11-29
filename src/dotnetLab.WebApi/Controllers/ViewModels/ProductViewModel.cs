@@ -13,7 +13,7 @@ public class ProductViewModel
     /// <summary>
     /// 名稱
     /// </summary>
-    public string Name { get; set; } = string.Empty;
+    public required string Name { get; set; }
 
     /// <summary>
     /// 單價
@@ -28,7 +28,7 @@ public class ProductViewModel
     /// <summary>
     /// 尺寸
     /// </summary>
-    public string Dimensions { get; set; } = string.Empty;
+    public required string Dimensions { get; set; }
 
     /// <summary>
     /// 是否需要冷藏

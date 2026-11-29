@@ -13,7 +13,7 @@ public class OrderViewModel
     /// <summary>
     /// 客戶名稱
     /// </summary>
-    public string CustomerName { get; set; } = string.Empty;
+    public required string CustomerName { get; set; }
 
     /// <summary>
     /// 訂單日期

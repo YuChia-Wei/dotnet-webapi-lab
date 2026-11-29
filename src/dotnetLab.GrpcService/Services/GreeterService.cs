@@ -1,4 +1,5 @@
 using dotnet.GrpcService;
+using dotnetLab.Application.SimpleDocument.Dtos;
 using dotnetLab.Application.SimpleDocument.Queries;
 using Grpc.Core;
 using Wolverine;
@@ -24,11 +25,12 @@ public class GreeterService : Greeter.GreeterBase
             SerialId = request.SerialId
         };
 
-        var sampleDto = await this._messageBus.InvokeAsync<object>(sampleDataQuery);
+        var sampleDto = await this._messageBus.InvokeAsync<SimpleDocumentDto>(sampleDataQuery);
 
         return new SampleReply
         {
-            Description = sampleDto.ToString()
+            Description = sampleDto.ToString(),
+            DocumentNum = sampleDto.DocumentNum
         };
     }
 }

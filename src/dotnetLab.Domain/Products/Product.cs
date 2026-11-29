@@ -7,8 +7,6 @@ namespace dotnetLab.Domain.Products;
 /// </summary>
 public class Product : AggregateRoot<Guid>
 {
-    private Product() { }
-
     /// <summary>
     /// 建立商品
     /// </summary>

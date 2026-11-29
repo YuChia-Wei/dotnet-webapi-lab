@@ -62,6 +62,6 @@ public interface IProductInfoService
 public class ProductLogisticsInfo
 {
     public decimal Weight { get; set; }
-    public string Dimensions { get; set; }
+    public required string Dimensions { get; set; }
     public bool RequiresRefrigeration { get; set; }
 }

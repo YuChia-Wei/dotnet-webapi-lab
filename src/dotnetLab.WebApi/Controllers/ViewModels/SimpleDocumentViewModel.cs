@@ -21,5 +21,5 @@ public class SimpleDocumentViewModel
     /// 文件編號
     /// </summary>
     /// <example>doc.111</example>
-    public string DocumentNum { get; set; } = string.Empty;
+    public required string DocumentNum { get; set; }
 }

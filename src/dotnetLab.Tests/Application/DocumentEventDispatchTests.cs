@@ -62,7 +62,7 @@ public sealed class DocumentEventDispatchTests
     private sealed class RejectingRepository : ISimpleDocumentRepository
     {
         public Task<SimpleDocumentEntity?> GetAsync(int serialId) =>
-            Task.FromResult<SimpleDocumentEntity?>(new SimpleDocumentEntity { SerialId = serialId });
+            Task.FromResult<SimpleDocumentEntity?>(new SimpleDocumentEntity { SerialId = serialId, DocumentNum = "A17" });
 
         public Task<bool> UpdateAsync(SimpleDocumentEntity sampleTable) => Task.FromResult(false);
 

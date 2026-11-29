@@ -11,9 +11,6 @@ public class Order : AggregateRoot<Guid>
 {
     private readonly List<OrderLine> _orderLines = new();
 
-    // 供 EF Core 等 ORM 使用的私有建構函式
-    private Order() { }
-
     /// <summary>
     /// 建立訂單
     /// </summary>

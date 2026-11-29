@@ -7,9 +7,6 @@ namespace dotnetLab.Domain.Shipments.Entities;
 /// </summary>
 public class ShipmentPackage : BufferedDomainEntity<Guid>
 {
-    // 供 EF Core 等 ORM 使用的私有建構函式
-    private ShipmentPackage() { }
-
     /// <summary>
     /// 建立貨運包裹
     /// </summary>

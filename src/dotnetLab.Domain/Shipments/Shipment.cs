@@ -11,9 +11,6 @@ public class Shipment : AggregateRoot<Guid>
 {
     private readonly List<ShipmentPackage> _packages = new();
 
-    // 供 EF Core 等 ORM 使用的私有建構函式
-    private Shipment() { }
-
     /// <summary>
     /// 建立新的貨運
     /// </summary>

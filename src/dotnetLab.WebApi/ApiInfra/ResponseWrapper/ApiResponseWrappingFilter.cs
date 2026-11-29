@@ -44,10 +44,9 @@ public class ApiResponseWrappingFilter : IResultFilter
             };
         }
 
-        if (TryGetBadRequestObjectResultData(context, out var badRequestObjectResult))
+        if (context.Result is BadRequestObjectResult badRequestObjectResult
+            && ExtractApiErrorInformation(badRequestObjectResult.Value) is { } apiErrorInformation)
         {
-            var apiErrorInformation = ExtractApiErrorInformation(badRequestObjectResult);
-
             var traceId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString();
 
             var wrappedResponse = new ApiResponse<ApiErrorInformation>
@@ -60,10 +59,9 @@ public class ApiResponseWrappingFilter : IResultFilter
 
             context.Result = new BadRequestObjectResult(wrappedResponse)
             {
-                Formatters = badRequestObjectResult!.Formatters,
+                Formatters = badRequestObjectResult.Formatters,
                 ContentTypes = badRequestObjectResult.ContentTypes,
-                StatusCode = badRequestObjectResult.StatusCode,
-                DeclaredType = badRequestObjectResult.DeclaredType
+                StatusCode = badRequestObjectResult.StatusCode
             };
         }
     }
@@ -80,32 +78,30 @@ public class ApiResponseWrappingFilter : IResultFilter
     /// <summary>
     /// 提取關於 API 錯誤的相關資訊。
     /// </summary>
-    /// <param name="badRequestObjectResult">表示不正確請求的結果物件，通常包含有關錯誤的詳細資訊。</param>
-    /// <returns>包含 API 錯誤資訊的 <see cref="ApiErrorInformation" /> 物件。</returns>
-    private static ApiErrorInformation ExtractApiErrorInformation(BadRequestObjectResult? badRequestObjectResult)
+    /// <param name="value">原始 400 回應內容。</param>
+    /// <returns>可辨識的錯誤資訊；其他格式保留原始回應。</returns>
+    private static ApiErrorInformation? ExtractApiErrorInformation(object? value)
     {
-        var apiErrorInformation = new ApiErrorInformation();
-        switch (badRequestObjectResult!.Value)
+        const string FallbackCode = "err-bad-request";
+
+        return value switch
         {
-            // FluentValidation 的錯誤物件
-            case List<ValidationFailure> validationFailures:
-                apiErrorInformation.ErrorCode = validationFailures.First().ErrorCode;
-                apiErrorInformation.Message = validationFailures.First().ErrorMessage;
-                break;
-
-            // DataAnnotations 的錯誤物件
-            case ValidationProblemDetails validationProblemDetails:
-                apiErrorInformation.ErrorCode = validationProblemDetails.Title!;
-                // 這邊需要額外進入 values 裡面才能取得真的要的錯誤訊息
-                apiErrorInformation.Message = validationProblemDetails.Errors.Values.FirstOrDefault()?.FirstOrDefault() ?? string.Empty;
-                break;
-
-            case ApiErrorInformation apiError:
-                apiErrorInformation = apiError;
-                break;
-        }
-
-        return apiErrorInformation;
+            ApiErrorInformation error => error,
+            List<ValidationFailure> failures when failures.FirstOrDefault() is { } first => new()
+            {
+                ErrorCode = first.ErrorCode,
+                Message = first.ErrorMessage
+            },
+            ValidationProblemDetails validation when
+                (validation.Errors.Values.SelectMany(messages => messages).FirstOrDefault()
+                 ?? validation.Detail ?? validation.Title) is { } message => new()
+                 {
+                     ErrorCode = validation.Title ?? FallbackCode,
+                     Message = message
+                 },
+            string text => new() { ErrorCode = FallbackCode, Message = text },
+            _ => null
+        };
     }
 
     private static bool IsBinaryResult(ResultExecutingContext context)
@@ -113,18 +109,6 @@ public class ApiResponseWrappingFilter : IResultFilter
         return context.Result is FileResult ||
                context.HttpContext.Response.ContentType?.StartsWith("image/") == true ||
                context.HttpContext.Response.ContentType == "application/octet-stream";
-    }
-
-    private static bool TryGetBadRequestObjectResultData(ResultExecutingContext context, out BadRequestObjectResult? badRequestResult)
-    {
-        if (context.Result is BadRequestObjectResult result)
-        {
-            badRequestResult = result;
-            return true;
-        }
-
-        badRequestResult = null;
-        return false;
     }
 
     private static bool TryGetSuccessResultData(ResultExecutingContext context, out ObjectResult? successObjectResult)

@@ -13,10 +13,10 @@ public class ShipmentDto
     /// <summary>
     /// 追蹤號碼
     /// </summary>
-    public string TrackingNumber { get; set; } = string.Empty;
+    public required string TrackingNumber { get; set; }
 
     /// <summary>
     /// 狀態
     /// </summary>
-    public string Status { get; set; } = string.Empty;
+    public required string Status { get; set; }
 }

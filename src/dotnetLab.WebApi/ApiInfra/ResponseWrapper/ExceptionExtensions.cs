@@ -5,38 +5,38 @@ namespace dotnetLab.WebApi.ApiInfra.ResponseWrapper;
 /// </summary>
 public static class ExceptionExtensions
 {
-    /// <summary>
-    /// get api error code
-    /// </summary>
     /// <param name="exception"></param>
-    /// <returns>custom api error code, return "err-unknown" by default</returns>
-    public static string GetApiErrorCode(this Exception exception)
+    extension(Exception exception)
     {
-        if (exception is ErrorCodeException errorException)
+        /// <summary>
+        /// exception extension, parse to ApiErrorInformation
+        /// </summary>
+        /// <returns></returns>
+        public ApiErrorInformation GetApiErrorInformation()
         {
-            return errorException.ErrorCode;
+            // 建立包含錯誤資訊的 api response 物件
+            return new ApiErrorInformation
+            {
+                ErrorCode = exception.GetApiErrorCode(),
+                Message = exception.Message,
+                // 開發環境才將例外明細拋出去
+                Description = IsDevelopment() ? exception.ToString() : exception.Message
+            };
         }
 
-        return "err-unknown";
-    }
-
-    /// <summary>
-    /// exception extension, parse to ApiErrorInformation
-    /// </summary>
-    /// <param name="exception"></param>
-    /// <returns></returns>
-    public static ApiErrorInformation GetApiErrorInformation(this Exception exception)
-    {
-        // 建立包含錯誤資訊的 api response 物件
-        var apiErrorInformation = new ApiErrorInformation
+        /// <summary>
+        /// get api error code
+        /// </summary>
+        /// <returns>custom api error code, return "err-unknown" by default</returns>
+        private string GetApiErrorCode()
         {
-            ErrorCode = exception.GetApiErrorCode(),
-            Message = exception.Message,
-            // 開發環境才將例外明細拋出去
-            Description = IsDevelopment() ? exception.ToString() : exception.Message
-        };
+            if (exception is ErrorCodeException errorException)
+            {
+                return errorException.ErrorCode;
+            }
 
-        return apiErrorInformation;
+            return "err-unknown";
+        }
     }
 
     private static bool IsDevelopment()

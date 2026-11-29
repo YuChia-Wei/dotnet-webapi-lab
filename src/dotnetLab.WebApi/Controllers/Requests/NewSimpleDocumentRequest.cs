@@ -8,7 +8,7 @@ public class NewSimpleDocumentRequest
     /// <summary>
     /// serial Id
     /// </summary>
-    public string DocumentNum { get; set; } = string.Empty;
+    public required string DocumentNum { get; set; }
 
     /// <summary>
     /// 敘述

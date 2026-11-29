@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -92,7 +92,9 @@ builder.Services.AddHttpLogging(options =>
 builder.Services.AddApiVersioning(options =>
        {
            options.ReportApiVersions = true;
-           options.AssumeDefaultVersionWhenUnspecified = true;
+           options.ApiVersionReader = ApiVersionReader.Combine(
+               new QueryStringApiVersionReader(),
+               new UrlSegmentApiVersionReader());
            options.DefaultApiVersion = new ApiVersion(1, 0);
        })
        //加上這個可以使用 namespace 當作版本控制來源
@@ -101,6 +103,23 @@ builder.Services.AddApiVersioning(options =>
        {
            options.GroupNameFormat = "'v'VVV";
            options.SubstituteApiVersionInUrl = true;
+       })
+       .AddOpenApi(options =>
+       {
+           options.Document.AddOperationTransformer<ApiSecurityOperationTransformer>();
+           options.Document.AddOperationTransformer<ApiAuthErrorResponseOperationTransformer>();
+           options.Document.AddDocumentTransformer<ApiSecuritySchemeDocumentTransformer>();
+           options.Document.AddDocumentTransformer((document, _, _) =>
+           {
+               var version = options.Description.ApiVersion;
+               if (version.MajorVersion is int major && version.GroupVersion is null)
+               {
+                   var number = FormattableString.Invariant($"{major}.{version.MinorVersion ?? 0}.0");
+                   document.Info.Version = string.IsNullOrEmpty(version.Status) ? number : $"{number}-{version.Status}";
+               }
+
+               return Task.CompletedTask;
+           });
        });
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -114,13 +133,6 @@ var authOptions = builder.Configuration
 // 因為要給 add open api 中的 Transformer 相關物件使用，另外注入
 // unsafe......
 builder.Services.AddSingleton<AuthOptions>(o => authOptions!);
-
-builder.Services.AddOpenApi(options =>
-{
-    options.AddOperationTransformer<ApiSecurityOperationTransformer>();
-    options.AddOperationTransformer<ApiAuthErrorResponseOperationTransformer>();
-    options.AddDocumentTransformer<ApiSecuritySchemeDocumentTransformer>();
-});
 
 builder.Services.AddHttpClient();
 
@@ -219,6 +231,7 @@ var apiVersionDescriptions =
        .ApiVersionDescriptions;
 
 app.MapOpenApi()
+   .WithDocumentPerVersion()
    .CacheOutput();
 
 app.UseSwaggerUI(options =>
@@ -240,7 +253,7 @@ foreach (var description in apiVersionDescriptions)
 {
     app.UseReDoc(options =>
     {
-        options.SpecUrl($"/swagger/{description.GroupName}/swagger.json");
+        options.SpecUrl($"/openapi/{description.GroupName}.json");
         options.RoutePrefix = $"redoc-{description.GroupName}";
         options.DocumentTitle = $"{AppDomain.CurrentDomain.FriendlyName} Api {description.GroupName}";
     });

@@ -1,5 +1,6 @@
 namespace dotnetLab.WebApi.Controllers.Requests;
 
+/// <summary>依序號查詢範例文件。</summary>
 public class SimpleDocQueryRequest
 {
     /// <summary>

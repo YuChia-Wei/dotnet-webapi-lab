@@ -18,5 +18,5 @@ public class SimpleDocument
     /// <summary>
     /// 文件編號
     /// </summary>
-    public string DocumentNum { get; set; } = string.Empty;
+    public required string DocumentNum { get; set; }
 }
