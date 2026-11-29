@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\dotnetLab.GrpcService\dotnetLab.GrpcService.csproj" />
     <ProjectReference Include="..\dotnetLab.WebApi\dotnetLab.WebApi.csproj" />
     <ProjectReference Include="..\dotnetLab.Application\dotnetLab.Application.csproj" />
     <ProjectReference Include="..\dotnetLab.Infrastructure\dotnetLab.Infrastructure.csproj" />

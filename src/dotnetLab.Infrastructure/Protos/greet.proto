@@ -17,6 +17,6 @@ message SampleQuery {
 
 // The response message containing the greetings.
 message SampleReply {
-  string Description = 1;
+  optional string Description = 1;
   string DocumentNum = 2;
 }

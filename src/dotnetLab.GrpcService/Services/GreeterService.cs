@@ -27,10 +27,15 @@ public class GreeterService : Greeter.GreeterBase
 
         var sampleDto = await this._messageBus.InvokeAsync<SimpleDocumentDto>(sampleDataQuery);
 
-        return new SampleReply
+        var reply = new SampleReply
         {
-            Description = sampleDto.ToString(),
             DocumentNum = sampleDto.DocumentNum
         };
+        if (sampleDto.Description is { } description)
+        {
+            reply.Description = description;
+        }
+
+        return reply;
     }
 }

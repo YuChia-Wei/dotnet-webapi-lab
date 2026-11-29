@@ -18,7 +18,7 @@ internal class GrpcSampleDataRepository : ISimpleDocumentRepository
         var sampleTable = new SimpleDocumentEntity
         {
             SerialId = serialId,
-            Description = result.Description,
+            Description = result.HasDescription ? result.Description : null,
             DocumentNum = result.DocumentNum
         };
         return sampleTable;

@@ -112,7 +112,7 @@ builder.Services.AddApiVersioning(options =>
            options.Document.AddDocumentTransformer((document, _, _) =>
            {
                var version = options.Description.ApiVersion;
-               if (version.MajorVersion is int major && version.GroupVersion is null)
+               if (version is { MajorVersion: { } major, GroupVersion: null })
                {
                    var number = FormattableString.Invariant($"{major}.{version.MinorVersion ?? 0}.0");
                    document.Info.Version = string.IsNullOrEmpty(version.Status) ? number : $"{number}-{version.Status}";
