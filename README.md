@@ -68,7 +68,16 @@ docker run --rm --name kc-export --volumes-from keycloak -v ./keycloak/backup:/t
 
 ArchPrecept 從 NuGet.org 還原，版本集中在 [src/Directory.Build.props](src/Directory.Build.props)。Domain 的聚合、子實體、值物件與領域事件使用 `ArchPrecept.Contracts.Domain`。Application 透過 `ArchPrecept.Contracts.Application` 的 `IDomainEventDispatcher` 分派已儲存的文件更新事件，Infrastructure 使用目前宿主的 Wolverine 本機路由遞送事件。
 
-產品專案在編譯時載入同版的 `ArchPrecept.Analyzers.Core`。[共用設定](src/archprecept.repository.xml) 啟用 `core`、`ddd` 與 `web-api`，透過契約型別辨識領域角色。值物件的可變狀態與實體參考分別由 `DBA1018`、`DBA1019` 檢查。
+產品專案在編譯時載入同版的 `ArchPrecept.Analyzers.Core`。[共用設定](src/archprecept.repository.xml) 啟用 `core`、`ddd`、`web-api`、`messaging` 與 `framework`。Domain 與 Repository 依契約辨識，Wolverine handler、command 與 query 依 Application 命名空間和型別後綴辨識。各專案的 `archprecept.project.xml` 用 `Expected` 宣告要在 `DBA0002` 診斷中追蹤的代表型別；將 `dotnet_diagnostic.DBA0002.severity` 設為 `warning` 可在命令列建置中查看評估狀態。
+
+| 能力 | 本專案的採用方式 |
+| --- | --- |
+| Domain 契約與值物件檢查 | 文件以 `IDomainEntity<int>` 公開原有的序號。訂單快照以不可變集合保存明細，供 `DBA1018`、`DBA1019` 檢查。 |
+| Application 儲存庫契約 | 訂單及貨運採用 `IAggregateRepository<TAggregate, Guid>` 的 `FindByIdAsync`／`SaveAsync`；商品與庫存採用 `IQueryRepository`，直接回傳查詢 DTO。四個 adapter 都接收取消權杖。文件儲存保留新增後回傳序號、更新後回傳成功與否的語意。 |
+| 程序內訊息 | Wolverine 透過 `IDomainEventDispatcher` 分派已儲存的事件。`DBA1011` 檢查同一 handler 是否混合 command 與 query。 |
+| 架構測試範本 | 使用 `ap-boundary-test` 檢查 Domain → Application 及 Application → SampleDb 兩條禁止的直接組件相依。 |
+
+HTTP controller 直接注入 Use Case 介面。七個 Wolverine command／query handler 將訊息轉成相同 Use Case 的輸入，並傳遞取消權杖。`DBA1014` 至 `DBA1017` 在建置時檢查這些邊界、用例契約與相依性。此專案以目前狀態保存聚合，且事件在同一程序處理；事件歷史重播、跨程序訊息與投遞中繼資料目前沒有對應流程。`PageResult<T>` 適用於分頁查詢，此處的查詢按識別碼取得單筆資料。HTTP 回應沿用含追蹤識別碼與 API 版本的 `ApiResponse<T>`。
 
 新事件會保留 `EventId` 與 UTC `OccurredOn`。讀取缺少這些欄位的舊文件事件時，會在當次反序列化補值。若使用 `EventId` 去重，需保存補值後的資料，才能讓同一筆舊訊息重讀時沿用相同 ID。
 

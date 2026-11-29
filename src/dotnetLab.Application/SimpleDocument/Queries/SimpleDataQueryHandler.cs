@@ -1,31 +1,11 @@
 using dotnetLab.Application.SimpleDocument.Dtos;
-using dotnetLab.Application.SimpleDocument.Ports.Out;
 
 namespace dotnetLab.Application.SimpleDocument.Queries;
 
-public class SimpleDataQueryHandler
+/// <summary>將 Wolverine 訊息委派給取得文件用例。</summary>
+public sealed class SimpleDataQueryHandler(IGetSimpleDocumentUseCase useCase)
 {
-    private readonly ISimpleDocumentRepository _simpleDocumentRepository;
-
-    /// <summary>Initializes a new instance of the <see cref="T:System.Object" /> class.</summary>
-    public SimpleDataQueryHandler(ISimpleDocumentRepository simpleDocumentRepository)
-    {
-        this._simpleDocumentRepository = simpleDocumentRepository;
-    }
-
-    /// <summary>Handles a request</summary>
-    /// <param name="request">The request</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>Response from the request</returns>
-    public async ValueTask<SimpleDocumentDto> Handle(SimpleDocQuery request, CancellationToken cancellationToken)
-    {
-        var sampleData = await this._simpleDocumentRepository.GetAsync(request.SerialId);
-
-        return new SimpleDocumentDto
-        {
-            SerialId = sampleData.SerialId,
-            Description = sampleData.Description,
-            DocumentNum = sampleData.DocumentNum
-        };
-    }
+    /// <summary>取得文件並傳回結果。</summary>
+    public Task<SimpleDocumentDto> Handle(SimpleDocQuery request, CancellationToken cancellationToken) =>
+        useCase.ExecuteAsync(request.SerialId, cancellationToken);
 }

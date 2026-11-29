@@ -1,46 +1,11 @@
 using dotnetLab.Application.Orders.Dtos;
-using dotnetLab.Application.Orders.Ports.Out;
 
 namespace dotnetLab.Application.Orders.Queries;
 
-/// <summary>
-/// 取得訂單處理程序
-/// </summary>
-public class GetOrderQueryHandler
+/// <summary>將 Wolverine 訊息委派給取得訂單用例。</summary>
+public sealed class GetOrderQueryHandler(IGetOrderUseCase useCase)
 {
-    private readonly IOrderRepository _orderRepository;
-
-    /// <summary>
-    /// ctor
-    /// </summary>
-    /// <param name="orderRepository"></param>
-    public GetOrderQueryHandler(IOrderRepository orderRepository)
-    {
-        this._orderRepository = orderRepository;
-    }
-
-    /// <summary>
-    /// 取得訂單
-    /// </summary>
-    /// <param name="request"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    public async ValueTask<OrderDto?> Handle(GetOrderQuery request, CancellationToken cancellationToken)
-    {
-        var order = await this._orderRepository.GetAsync(request.OrderId);
-        if (order == null)
-        {
-            return null;
-        }
-
-        var dto = new OrderDto
-        {
-            Id = order.Id,
-            CustomerName = order.CustomerName,
-            OrderDate = order.OrderDate,
-            TotalAmount = order.TotalAmount
-        };
-
-        return dto;
-    }
+    /// <summary>取得訂單並傳回結果。</summary>
+    public Task<OrderDto?> Handle(GetOrderQuery request, CancellationToken cancellationToken) =>
+        useCase.ExecuteAsync(request.OrderId, cancellationToken);
 }

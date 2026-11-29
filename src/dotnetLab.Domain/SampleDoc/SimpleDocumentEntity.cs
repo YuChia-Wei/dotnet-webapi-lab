@@ -1,9 +1,13 @@
-﻿using dotnetLab.Domain.SampleDoc.Events;
+using ArchPrecept.Contracts.Domain;
+using dotnetLab.Domain.SampleDoc.Events;
 
 namespace dotnetLab.Domain.SampleDoc;
 
-public class SimpleDocumentEntity
+/// <summary>以文件序號識別的範例文件。</summary>
+public class SimpleDocumentEntity : IDomainEntity<int>
 {
+    int IDomainEntity<int>.Id => this.SerialId;
+
     public SimpleDocumentEntity(string newDocumentNum, string? newDescription)
     {
         this.DocumentNum = newDocumentNum;

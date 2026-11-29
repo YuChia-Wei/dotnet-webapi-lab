@@ -1,4 +1,10 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using dotnetLab.Application.Inventories.Queries;
+using dotnetLab.Application.Orders.Queries;
+using dotnetLab.Application.Products.Queries;
+using dotnetLab.Application.Shipments.Queries;
+using dotnetLab.Application.SimpleDocument.Commands;
+using dotnetLab.Application.SimpleDocument.Queries;
+using Microsoft.Extensions.DependencyInjection;
 using Wolverine;
 
 namespace dotnetLab.Application;
@@ -7,6 +13,14 @@ public static class ServiceCollectionExtension
 {
     public static IServiceCollection AddCoreApplication(this IServiceCollection serviceCollection)
     {
+        serviceCollection.AddScoped<IGetInventoryUseCase, GetInventoryUseCase>();
+        serviceCollection.AddScoped<IGetOrderUseCase, GetOrderUseCase>();
+        serviceCollection.AddScoped<IGetProductUseCase, GetProductUseCase>();
+        serviceCollection.AddScoped<IGetShipmentUseCase, GetShipmentUseCase>();
+        serviceCollection.AddScoped<ICreateSimpleDocumentUseCase, CreateSimpleDocumentUseCase>();
+        serviceCollection.AddScoped<IUpdateSimpleDocumentDescriptionUseCase, UpdateSimpleDocumentDescriptionUseCase>();
+        serviceCollection.AddScoped<IGetSimpleDocumentUseCase, GetSimpleDocumentUseCase>();
+
         // 註冊 Wolverine
         serviceCollection.AddWolverine(options =>
         {

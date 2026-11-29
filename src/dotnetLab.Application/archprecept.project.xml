@@ -1,0 +1,20 @@
+<ArchPrecept version="1">
+  <Expected type="dotnetLab.Application.Orders.Ports.Out.IOrderRepository" role="aggregate-repository" />
+  <Expected type="dotnetLab.Application.Shipments.Ports.Out.IShipmentRepository" role="aggregate-repository" />
+  <Expected type="dotnetLab.Application.Products.Ports.Out.IProductRepository" role="query-repository" />
+  <Expected type="dotnetLab.Application.Inventories.Ports.Out.IInventoryRepository" role="query-repository" />
+  <Expected type="dotnetLab.Application.Inventories.Queries.GetInventoryQueryHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.Inventories.Queries.GetInventoryUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.Orders.Queries.GetOrderQueryHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.Orders.Queries.GetOrderUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.Products.Queries.GetProductQueryHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.Products.Queries.GetProductUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.Shipments.Queries.GetShipmentQueryHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.Shipments.Queries.GetShipmentUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Commands.CreateSimpleDocumentUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Commands.InputSimpleDocumentCommandHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Commands.UpdateSimpleDocumentDescriptionCommandHandler" role="dispatch-handler" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Commands.UpdateSimpleDocumentDescriptionUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Queries.GetSimpleDocumentUseCase" role="use-case" />
+  <Expected type="dotnetLab.Application.SimpleDocument.Queries.SimpleDataQueryHandler" role="dispatch-handler" />
+</ArchPrecept>

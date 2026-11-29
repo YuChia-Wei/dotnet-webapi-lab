@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using ArchPrecept.Contracts.Domain;
 
 namespace dotnetLab.Domain.Shipments.ValueObjects;
@@ -17,7 +18,7 @@ public record OrderSnapshot : IValueObject
         this.OrderId = orderId;
         this.CustomerName = customerName;
         this.OrderDate = orderDate;
-        this.OrderLines = orderLines.ToList().AsReadOnly();
+        this.OrderLines = orderLines.ToImmutableList();
 
         this.ValidateSelf();
     }
@@ -25,7 +26,7 @@ public record OrderSnapshot : IValueObject
     public Guid OrderId { get; }
     public string CustomerName { get; }
     public DateTime OrderDate { get; }
-    public IReadOnlyCollection<OrderLineSnapshot> OrderLines { get; }
+    public ImmutableList<OrderLineSnapshot> OrderLines { get; }
 
     /// <summary>
     /// 驗證訂單快照資料的有效性
@@ -47,7 +48,7 @@ public record OrderSnapshot : IValueObject
             throw new ArgumentException("訂單日期不能為預設值", nameof(this.OrderDate));
         }
 
-        if (this.OrderLines == null || !this.OrderLines.Any())
+        if (this.OrderLines.IsEmpty)
         {
             throw new ArgumentException("訂單項目不能為空", nameof(this.OrderLines));
         }

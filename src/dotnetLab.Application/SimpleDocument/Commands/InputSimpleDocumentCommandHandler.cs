@@ -1,28 +1,9 @@
-using dotnetLab.Application.SimpleDocument.Ports.Out;
-using dotnetLab.Domain.SampleDoc;
-
 namespace dotnetLab.Application.SimpleDocument.Commands;
 
-/// <summary>
-/// command handler
-/// </summary>
-public class InputSimpleDocumentCommandHandler
+/// <summary>將 Wolverine 訊息委派給建立文件用例。</summary>
+public sealed class InputSimpleDocumentCommandHandler(ICreateSimpleDocumentUseCase useCase)
 {
-    private readonly ISimpleDocumentRepository _simpleDocumentRepository;
-
-    public InputSimpleDocumentCommandHandler(ISimpleDocumentRepository simpleDocumentRepository)
-    {
-        this._simpleDocumentRepository = simpleDocumentRepository;
-    }
-
-    /// <summary>Handles a request</summary>
-    /// <param name="request">The request</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>Response from the request</returns>
-    public async ValueTask<int> Handle(InputSimpleDocumentCommand request, CancellationToken cancellationToken)
-    {
-        var sampleData = new SimpleDocumentEntity(request.DocumentNum, request.Description);
-
-        return await this._simpleDocumentRepository.SaveAsync(sampleData);
-    }
+    /// <summary>建立文件並傳回結果。</summary>
+    public Task<int> Handle(InputSimpleDocumentCommand request, CancellationToken cancellationToken) =>
+        useCase.ExecuteAsync(new CreateSimpleDocumentInput(request.DocumentNum, request.Description), cancellationToken);
 }

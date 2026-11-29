@@ -2,8 +2,12 @@
   <PropertyGroup>
     <ArchPreceptVersion>0.1.0-preview.1</ArchPreceptVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'dotnetLab.Analyzers' and '$(MSBuildProjectName)' != 'dotnetLab.Tests'">
+    <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS9057;AD0001</WarningsAsErrors>
+  </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'dotnetLab.Analyzers' and '$(MSBuildProjectName)' != 'dotnetLab.Tests'">
     <PackageReference Include="ArchPrecept.Analyzers.Core" Version="[$(ArchPreceptVersion)]" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)archprecept.repository.xml" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)/archprecept.project.xml" Condition="Exists('$(MSBuildProjectDirectory)/archprecept.project.xml')" />
   </ItemGroup>
 </Project>

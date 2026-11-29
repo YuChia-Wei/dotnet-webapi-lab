@@ -10,9 +10,10 @@ namespace dotnetLab.Infrastructure.Repositories;
 internal class OrderMockRepository : IOrderRepository
 {
     /// <inheritdoc />
-    public Task<Order?> GetAsync(Guid orderId)
+    public Task<Order?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var order = new Order(orderId, "Mock Customer");
+        cancellationToken.ThrowIfCancellationRequested();
+        var order = new Order(id, "Mock Customer");
         var productA = new Product(Guid.NewGuid(), "Product A", 10m, 1.0m, "10x10x10", false);
         var productB = new Product(Guid.NewGuid(), "Product B", 20m, 2.0m, "20x20x20", false);
         order.AddOrderLine(productA, 2);
@@ -21,8 +22,9 @@ internal class OrderMockRepository : IOrderRepository
     }
 
     /// <inheritdoc />
-    public Task<Guid> SaveAsync(Order order)
+    public Task SaveAsync(Order aggregate, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(order.Id);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.CompletedTask;
     }
 }

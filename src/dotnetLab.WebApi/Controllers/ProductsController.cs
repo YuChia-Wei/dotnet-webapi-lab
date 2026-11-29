@@ -1,9 +1,7 @@
-using dotnetLab.Application.Products.Dtos;
 using dotnetLab.Application.Products.Queries;
 using dotnetLab.WebApi.ApiInfra.ResponseWrapper;
 using dotnetLab.WebApi.Controllers.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Wolverine;
 
 namespace dotnetLab.WebApi.Controllers;
 
@@ -12,18 +10,8 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/products")]
-public class ProductsController : ControllerBase
+public class ProductsController(IGetProductUseCase useCase) : ControllerBase
 {
-    private readonly IMessageBus _messageBus;
-
-    /// <summary>
-    /// ctor
-    /// </summary>
-    public ProductsController(IMessageBus messageBus)
-    {
-        this._messageBus = messageBus;
-    }
-
     /// <summary>
     /// 取得商品
     /// </summary>
@@ -31,10 +19,7 @@ public class ProductsController : ControllerBase
     [ProducesResponseType<ApiResponse<ProductViewModel>>(200)]
     public async Task<IActionResult> Get(Guid productId)
     {
-        var dto = await this._messageBus.InvokeAsync<ProductDto?>(new GetProductQuery
-        {
-            ProductId = productId
-        });
+        var dto = await useCase.ExecuteAsync(productId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

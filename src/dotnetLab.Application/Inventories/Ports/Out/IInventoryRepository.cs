@@ -1,14 +1,15 @@
-using dotnetLab.Domain.Inventories;
+using ArchPrecept.Contracts.Application;
+using dotnetLab.Application.Inventories.Dtos;
 
 namespace dotnetLab.Application.Inventories.Ports.Out;
 
 /// <summary>
 /// 庫存 Repository
 /// </summary>
-public interface IInventoryRepository
+public interface IInventoryRepository : IQueryRepository
 {
     /// <summary>
-    /// 取得庫存聚合
+    /// 取得庫存查詢資料
     /// </summary>
-    Task<Inventory?> GetAsync(Guid inventoryId);
+    Task<InventoryDto?> GetAsync(Guid inventoryId, CancellationToken cancellationToken = default);
 }

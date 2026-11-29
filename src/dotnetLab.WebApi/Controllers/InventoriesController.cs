@@ -1,9 +1,7 @@
-using dotnetLab.Application.Inventories.Dtos;
 using dotnetLab.Application.Inventories.Queries;
 using dotnetLab.WebApi.ApiInfra.ResponseWrapper;
 using dotnetLab.WebApi.Controllers.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Wolverine;
 
 namespace dotnetLab.WebApi.Controllers;
 
@@ -12,18 +10,8 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/inventories")]
-public class InventoriesController : ControllerBase
+public class InventoriesController(IGetInventoryUseCase useCase) : ControllerBase
 {
-    private readonly IMessageBus _messageBus;
-
-    /// <summary>
-    /// ctor
-    /// </summary>
-    public InventoriesController(IMessageBus messageBus)
-    {
-        this._messageBus = messageBus;
-    }
-
     /// <summary>
     /// 取得庫存
     /// </summary>
@@ -31,10 +19,7 @@ public class InventoriesController : ControllerBase
     [ProducesResponseType<ApiResponse<InventoryViewModel>>(200)]
     public async Task<IActionResult> Get(Guid inventoryId)
     {
-        var dto = await this._messageBus.InvokeAsync<InventoryDto?>(new GetInventoryQuery
-        {
-            InventoryId = inventoryId
-        });
+        var dto = await useCase.ExecuteAsync(inventoryId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

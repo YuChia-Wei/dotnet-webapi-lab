@@ -11,8 +11,9 @@ namespace dotnetLab.Infrastructure.Repositories;
 internal class ShipmentMockRepository : IShipmentRepository
 {
     /// <inheritdoc />
-    public Task<Shipment?> GetAsync(Guid shipmentId)
+    public Task<Shipment?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var address = new Address("Street 1", "City", "State", "00000", "Country", "Tester", "0912345678");
         var product = new Product(Guid.NewGuid(), "Product A", 10m, 1.0m, "10x10x10", false);
         var orderLine = new OrderLineSnapshot(
@@ -23,20 +24,21 @@ internal class ShipmentMockRepository : IShipmentRepository
             product.Dimensions,
             product.RequiresRefrigeration);
         var orderSnapshot = new OrderSnapshot(
-            shipmentId,
+            id,
             "Mock Customer",
             DateTime.UtcNow,
             new[]
             {
                 orderLine
             });
-        var shipment = new Shipment(shipmentId, orderSnapshot, address);
+        var shipment = new Shipment(id, orderSnapshot, address);
         return Task.FromResult<Shipment?>(shipment);
     }
 
     /// <inheritdoc />
-    public Task<Guid> SaveAsync(Shipment shipment)
+    public Task SaveAsync(Shipment aggregate, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(shipment.Id);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.CompletedTask;
     }
 }

@@ -1,9 +1,7 @@
-using dotnetLab.Application.Shipments.Dtos;
 using dotnetLab.Application.Shipments.Queries;
 using dotnetLab.WebApi.ApiInfra.ResponseWrapper;
 using dotnetLab.WebApi.Controllers.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Wolverine;
 
 namespace dotnetLab.WebApi.Controllers;
 
@@ -12,18 +10,8 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/shipments")]
-public class ShipmentsController : ControllerBase
+public class ShipmentsController(IGetShipmentUseCase useCase) : ControllerBase
 {
-    private readonly IMessageBus _messageBus;
-
-    /// <summary>
-    /// ctor
-    /// </summary>
-    public ShipmentsController(IMessageBus messageBus)
-    {
-        this._messageBus = messageBus;
-    }
-
     /// <summary>
     /// 取得貨運
     /// </summary>
@@ -33,10 +21,7 @@ public class ShipmentsController : ControllerBase
     [ProducesResponseType<ApiResponse<ShipmentViewModel>>(200)]
     public async Task<IActionResult> Get(Guid shipmentId)
     {
-        var dto = await this._messageBus.InvokeAsync<ShipmentDto?>(new GetShipmentQuery
-        {
-            ShipmentId = shipmentId
-        });
+        var dto = await useCase.ExecuteAsync(shipmentId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

@@ -1,9 +1,7 @@
-using dotnetLab.Application.Orders.Dtos;
 using dotnetLab.Application.Orders.Queries;
 using dotnetLab.WebApi.ApiInfra.ResponseWrapper;
 using dotnetLab.WebApi.Controllers.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Wolverine;
 
 namespace dotnetLab.WebApi.Controllers;
 
@@ -12,18 +10,8 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/orders")]
-public class OrdersController : ControllerBase
+public class OrdersController(IGetOrderUseCase useCase) : ControllerBase
 {
-    private readonly IMessageBus _messageBus;
-
-    /// <summary>
-    /// ctor
-    /// </summary>
-    public OrdersController(IMessageBus messageBus)
-    {
-        this._messageBus = messageBus;
-    }
-
     /// <summary>
     /// 取得訂單
     /// </summary>
@@ -33,10 +21,7 @@ public class OrdersController : ControllerBase
     [ProducesResponseType<ApiResponse<OrderViewModel>>(200)]
     public async Task<IActionResult> Get(Guid orderId)
     {
-        var dto = await this._messageBus.InvokeAsync<OrderDto?>(new GetOrderQuery
-        {
-            OrderId = orderId
-        });
+        var dto = await useCase.ExecuteAsync(orderId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();
