@@ -11,12 +11,20 @@ public interface IGetShipmentUseCase
 }
 
 /// <summary>取得貨運。</summary>
-public sealed class GetShipmentUseCase(IShipmentRepository shipmentRepository) : IGetShipmentUseCase
+public sealed class GetShipmentUseCase : IGetShipmentUseCase
 {
+    private readonly IShipmentRepository _shipmentRepository;
+
+    /// <summary>建立貨運查詢用例。</summary>
+    public GetShipmentUseCase(IShipmentRepository shipmentRepository)
+    {
+        this._shipmentRepository = shipmentRepository;
+    }
+
     /// <inheritdoc />
     public async Task<ShipmentDto?> ExecuteAsync(Guid shipmentId, CancellationToken cancellationToken)
     {
-        var shipment = await shipmentRepository.FindByIdAsync(shipmentId, cancellationToken);
+        var shipment = await this._shipmentRepository.FindByIdAsync(shipmentId, cancellationToken);
         if (shipment == null)
         {
             return null;

@@ -10,8 +10,16 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/products")]
-public class ProductsController(IGetProductUseCase useCase) : ControllerBase
+public class ProductsController : ControllerBase
 {
+    private readonly IGetProductUseCase _useCase;
+
+    /// <summary>初始化商品控制器。</summary>
+    public ProductsController(IGetProductUseCase useCase)
+    {
+        this._useCase = useCase;
+    }
+
     /// <summary>
     /// 取得商品
     /// </summary>
@@ -19,7 +27,7 @@ public class ProductsController(IGetProductUseCase useCase) : ControllerBase
     [ProducesResponseType<ApiResponse<ProductViewModel>>(200)]
     public async Task<IActionResult> Get(Guid productId)
     {
-        var dto = await useCase.ExecuteAsync(productId, this.HttpContext.RequestAborted);
+        var dto = await this._useCase.ExecuteAsync(productId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

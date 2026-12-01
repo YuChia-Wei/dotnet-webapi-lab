@@ -14,15 +14,23 @@ public interface ICreateSimpleDocumentUseCase
 }
 
 /// <summary>建立文件。</summary>
-public sealed class CreateSimpleDocumentUseCase(ISimpleDocumentRepository simpleDocumentRepository) : ICreateSimpleDocumentUseCase
+public sealed class CreateSimpleDocumentUseCase : ICreateSimpleDocumentUseCase
 {
+    private readonly ISimpleDocumentRepository _simpleDocumentRepository;
+
+    /// <summary>建立文件建立用例。</summary>
+    public CreateSimpleDocumentUseCase(ISimpleDocumentRepository simpleDocumentRepository)
+    {
+        this._simpleDocumentRepository = simpleDocumentRepository;
+    }
+
     /// <inheritdoc />
     public async Task<int> ExecuteAsync(CreateSimpleDocumentInput input, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var sampleData = new SimpleDocumentEntity(input.DocumentNum, input.Description);
 
-        await simpleDocumentRepository.SaveAsync(sampleData, cancellationToken);
+        await this._simpleDocumentRepository.SaveAsync(sampleData, cancellationToken);
         return sampleData.Id;
     }
 }

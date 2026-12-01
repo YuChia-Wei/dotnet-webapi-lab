@@ -14,11 +14,23 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/Sample")]
-public class SampleController(
-    IGetSimpleDocumentUseCase getDocument,
-    ICreateSimpleDocumentUseCase createDocument,
-    IUpdateSimpleDocumentDescriptionUseCase updateDescription) : ControllerBase
+public class SampleController : ControllerBase
 {
+    private readonly IGetSimpleDocumentUseCase _getDocument;
+    private readonly ICreateSimpleDocumentUseCase _createDocument;
+    private readonly IUpdateSimpleDocumentDescriptionUseCase _updateDescription;
+
+    /// <summary>初始化範例文件控制器。</summary>
+    public SampleController(
+        IGetSimpleDocumentUseCase getDocument,
+        ICreateSimpleDocumentUseCase createDocument,
+        IUpdateSimpleDocumentDescriptionUseCase updateDescription)
+    {
+        this._getDocument = getDocument;
+        this._createDocument = createDocument;
+        this._updateDescription = updateDescription;
+    }
+
     /// <summary>
     /// get simple doc
     /// </summary>
@@ -36,7 +48,7 @@ public class SampleController(
     [ProducesResponseType<ApiResponse<SimpleDocumentViewModel>>(200)]
     public async Task<IActionResult> Get([FromQuery] SimpleDocQueryRequest request)
     {
-        var simpleDocumentDto = await getDocument.ExecuteAsync(request.SerialId, this.HttpContext.RequestAborted);
+        var simpleDocumentDto = await this._getDocument.ExecuteAsync(request.SerialId, this.HttpContext.RequestAborted);
         var simpleDocumentViewModel = new SimpleDocumentViewModel
         {
             SerialId = simpleDocumentDto.SerialId,
@@ -110,7 +122,7 @@ public class SampleController(
     public async Task<IActionResult> Post([FromBody] NewSimpleDocumentRequest request)
     {
         var input = new CreateSimpleDocumentInput(request.DocumentNum, request.Description);
-        var serialId = await createDocument.ExecuteAsync(input, this.HttpContext.RequestAborted);
+        var serialId = await this._createDocument.ExecuteAsync(input, this.HttpContext.RequestAborted);
         return this.Ok(serialId);
     }
 
@@ -125,7 +137,7 @@ public class SampleController(
     public async Task<IActionResult> Post([FromBody] UpdateSimpleDocumentDescriptionRequest request)
     {
         var input = new UpdateSimpleDocumentDescriptionInput(request.SerialId, request.Description);
-        await updateDescription.ExecuteAsync(input, this.HttpContext.RequestAborted);
+        await this._updateDescription.ExecuteAsync(input, this.HttpContext.RequestAborted);
         // v1 的 PATCH 回應沿用整數 0，更新結果由應用層以 bool 表示。
         return this.Ok(0);
     }

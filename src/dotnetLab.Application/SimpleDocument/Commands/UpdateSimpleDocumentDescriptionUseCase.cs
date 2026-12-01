@@ -14,15 +14,25 @@ public interface IUpdateSimpleDocumentDescriptionUseCase
 }
 
 /// <summary>更新文件描述。</summary>
-public sealed class UpdateSimpleDocumentDescriptionUseCase(
-    ISimpleDocumentRepository simpleDocumentRepository,
-    IDomainEventDispatcher eventDispatcher) : IUpdateSimpleDocumentDescriptionUseCase
+public sealed class UpdateSimpleDocumentDescriptionUseCase : IUpdateSimpleDocumentDescriptionUseCase
 {
+    private readonly ISimpleDocumentRepository _simpleDocumentRepository;
+    private readonly IDomainEventDispatcher _eventDispatcher;
+
+    /// <summary>建立文件描述更新用例。</summary>
+    public UpdateSimpleDocumentDescriptionUseCase(
+        ISimpleDocumentRepository simpleDocumentRepository,
+        IDomainEventDispatcher eventDispatcher)
+    {
+        this._simpleDocumentRepository = simpleDocumentRepository;
+        this._eventDispatcher = eventDispatcher;
+    }
+
     /// <inheritdoc />
     public async Task<bool> ExecuteAsync(UpdateSimpleDocumentDescriptionInput input, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var simpleDocumentEntity = await simpleDocumentRepository.FindByIdAsync(input.SerialId, cancellationToken);
+        var simpleDocumentEntity = await this._simpleDocumentRepository.FindByIdAsync(input.SerialId, cancellationToken);
 
         if (simpleDocumentEntity is null)
         {
@@ -32,7 +42,7 @@ public sealed class UpdateSimpleDocumentDescriptionUseCase(
         simpleDocumentEntity.UpdateDescription(input.Description);
         try
         {
-            await simpleDocumentRepository.SaveAsync(simpleDocumentEntity, cancellationToken);
+            await this._simpleDocumentRepository.SaveAsync(simpleDocumentEntity, cancellationToken);
         }
         catch (KeyNotFoundException)
         {
@@ -40,7 +50,7 @@ public sealed class UpdateSimpleDocumentDescriptionUseCase(
         }
 
         // 儲存已完成，呼叫端取消也須分派這次變更。
-        await eventDispatcher.DispatchAsync(simpleDocumentEntity.DomainEvents, CancellationToken.None);
+        await this._eventDispatcher.DispatchAsync(simpleDocumentEntity.DomainEvents, CancellationToken.None);
         simpleDocumentEntity.ClearDomainEvents();
         return true;
     }

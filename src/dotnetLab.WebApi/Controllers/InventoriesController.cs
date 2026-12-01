@@ -10,8 +10,16 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/inventories")]
-public class InventoriesController(IGetInventoryUseCase useCase) : ControllerBase
+public class InventoriesController : ControllerBase
 {
+    private readonly IGetInventoryUseCase _useCase;
+
+    /// <summary>初始化庫存控制器。</summary>
+    public InventoriesController(IGetInventoryUseCase useCase)
+    {
+        this._useCase = useCase;
+    }
+
     /// <summary>
     /// 取得庫存
     /// </summary>
@@ -19,7 +27,7 @@ public class InventoriesController(IGetInventoryUseCase useCase) : ControllerBas
     [ProducesResponseType<ApiResponse<InventoryViewModel>>(200)]
     public async Task<IActionResult> Get(Guid inventoryId)
     {
-        var dto = await useCase.ExecuteAsync(inventoryId, this.HttpContext.RequestAborted);
+        var dto = await this._useCase.ExecuteAsync(inventoryId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

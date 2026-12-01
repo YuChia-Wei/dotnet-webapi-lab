@@ -10,8 +10,16 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/orders")]
-public class OrdersController(IGetOrderUseCase useCase) : ControllerBase
+public class OrdersController : ControllerBase
 {
+    private readonly IGetOrderUseCase _useCase;
+
+    /// <summary>初始化訂單控制器。</summary>
+    public OrdersController(IGetOrderUseCase useCase)
+    {
+        this._useCase = useCase;
+    }
+
     /// <summary>
     /// 取得訂單
     /// </summary>
@@ -21,7 +29,7 @@ public class OrdersController(IGetOrderUseCase useCase) : ControllerBase
     [ProducesResponseType<ApiResponse<OrderViewModel>>(200)]
     public async Task<IActionResult> Get(Guid orderId)
     {
-        var dto = await useCase.ExecuteAsync(orderId, this.HttpContext.RequestAborted);
+        var dto = await this._useCase.ExecuteAsync(orderId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();

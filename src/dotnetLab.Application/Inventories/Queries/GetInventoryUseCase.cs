@@ -11,9 +11,17 @@ public interface IGetInventoryUseCase
 }
 
 /// <summary>取得庫存。</summary>
-public sealed class GetInventoryUseCase(IInventoryRepository inventoryRepository) : IGetInventoryUseCase
+public sealed class GetInventoryUseCase : IGetInventoryUseCase
 {
+    private readonly IInventoryRepository _inventoryRepository;
+
+    /// <summary>建立庫存查詢用例。</summary>
+    public GetInventoryUseCase(IInventoryRepository inventoryRepository)
+    {
+        this._inventoryRepository = inventoryRepository;
+    }
+
     /// <inheritdoc />
     public Task<InventoryDto?> ExecuteAsync(Guid inventoryId, CancellationToken cancellationToken) =>
-        inventoryRepository.GetAsync(inventoryId, cancellationToken);
+        this._inventoryRepository.GetAsync(inventoryId, cancellationToken);
 }

@@ -10,8 +10,16 @@ namespace dotnetLab.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v{version:apiVersion}/shipments")]
-public class ShipmentsController(IGetShipmentUseCase useCase) : ControllerBase
+public class ShipmentsController : ControllerBase
 {
+    private readonly IGetShipmentUseCase _useCase;
+
+    /// <summary>初始化貨運控制器。</summary>
+    public ShipmentsController(IGetShipmentUseCase useCase)
+    {
+        this._useCase = useCase;
+    }
+
     /// <summary>
     /// 取得貨運
     /// </summary>
@@ -21,7 +29,7 @@ public class ShipmentsController(IGetShipmentUseCase useCase) : ControllerBase
     [ProducesResponseType<ApiResponse<ShipmentViewModel>>(200)]
     public async Task<IActionResult> Get(Guid shipmentId)
     {
-        var dto = await useCase.ExecuteAsync(shipmentId, this.HttpContext.RequestAborted);
+        var dto = await this._useCase.ExecuteAsync(shipmentId, this.HttpContext.RequestAborted);
         if (dto == null)
         {
             return this.NotFound();
