@@ -6,4 +6,4 @@
 
 建置方案會產生示範用 NuGet 套件。要試用 `LAB001`，可在 Web API 專案將此專案加入為 `OutputItemType="Analyzer"`、`ReferenceOutputAssembly="false"` 的 `ProjectReference`。
 
-原有的 `DDD001` 與 `DDD002` 已移除。產品專案使用 ArchPrecept 的 `DBA1018` 與 `DBA1019` 檢查值物件。
+原有的 `DDD001` 與 `DDD002` 已移除。產品專案使用 ArchPrecept 的 `APDDD1018` 與 `APDDD1019` 檢查值物件。

@@ -1,0 +1,3 @@
+<ArchPrecept version="1" layer="delivery">
+  <Expected type="dotnetLab.GrpcService.Services.GreeterService" role="grpc-service" />
+</ArchPrecept>

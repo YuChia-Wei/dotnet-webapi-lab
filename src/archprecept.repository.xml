@@ -1,4 +1,4 @@
-<ArchPrecept version="1" profiles="core,ddd,web-api,messaging,framework" namingConventions="true">
+<ArchPrecept version="1" profiles="core,ddd,web-api,messaging,framework,adapters,delivery" namingConventions="true">
   <Convention role="handler" namespace="dotnetLab.Application" suffix="Handler" />
   <Convention role="command" namespace="dotnetLab.Application" suffix="Command" />
   <Convention role="query" namespace="dotnetLab.Application" suffix="Query" />

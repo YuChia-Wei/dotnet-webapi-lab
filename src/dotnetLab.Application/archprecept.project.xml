@@ -1,4 +1,4 @@
-<ArchPrecept version="1">
+<ArchPrecept version="1" layer="application">
   <Expected type="dotnetLab.Application.Orders.Ports.Out.IOrderRepository" role="aggregate-repository" />
   <Expected type="dotnetLab.Application.Shipments.Ports.Out.IShipmentRepository" role="aggregate-repository" />
   <Expected type="dotnetLab.Application.Products.Ports.Out.IProductRepository" role="query-repository" />

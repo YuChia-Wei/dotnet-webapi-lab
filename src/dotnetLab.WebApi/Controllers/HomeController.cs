@@ -6,7 +6,7 @@ namespace dotnetLab.WebApi.Controllers;
 /// <summary>
 /// index
 /// </summary>
-[SuppressMessage("Architecture", "DBA1004", Justification = "首頁使用 MVC 慣例路由重新導向 Swagger。")]
+[SuppressMessage("Architecture", "APDDD1004", Justification = "首頁使用 MVC 慣例路由重新導向 Swagger。")]
 public class HomeController : Controller
 {
     // GET

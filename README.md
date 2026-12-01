@@ -68,16 +68,19 @@ docker run --rm --name kc-export --volumes-from keycloak -v ./keycloak/backup:/t
 
 ArchPrecept 從 NuGet.org 還原，版本集中在 [src/Directory.Build.props](src/Directory.Build.props)。Domain 的聚合、子實體、值物件與領域事件使用 `ArchPrecept.Contracts.Domain`。Application 透過 `ArchPrecept.Contracts.Application` 的 `IDomainEventDispatcher` 分派已儲存的文件更新事件，Infrastructure 使用目前宿主的 Wolverine 本機路由遞送事件。
 
-產品專案在編譯時載入同版的 `ArchPrecept.Analyzers.Core`。[共用設定](src/archprecept.repository.xml) 啟用 `core`、`ddd`、`web-api`、`messaging` 與 `framework`。Domain 與 Repository 依契約辨識，Wolverine handler、command 與 query 依 Application 命名空間和型別後綴辨識。各專案的 `archprecept.project.xml` 用 `Expected` 宣告要在 `DBA0002` 診斷中追蹤的代表型別；將 `dotnet_diagnostic.DBA0002.severity` 設為 `warning` 可在命令列建置中查看評估狀態。
+產品專案在編譯時載入同版的 `ArchPrecept.Analyzers.Core`，共用 `core`、`ddd`、`web-api`、`messaging`、`framework`、`adapters` 與 `delivery` 七個 profile。Domain 與 Repository 依契約辨識，Wolverine handler、command 與 query 依 Application 命名空間和型別後綴辨識。[共用設定](src/archprecept.repository.xml)
+
+各產品專案會收到一筆 `APDDD0002` 組件摘要。`archprecept.project.xml` 的 `layer` 標示架構層，`Expected` 用來追蹤代表型別與規則的適用狀態。例如，gRPC 專案宣告 `layer="delivery"` 並追蹤 `GreeterService`。Observability 是跨層元件，僅載入共用設定，組件摘要為 `no-recognized-roles`。要在命令列建置中查看摘要與型別明細，可在適用於所有受檢專案的 `.globalconfig` 將 `dotnet_diagnostic.APDDD0002.severity` 設為 `warning`。
 
 | 能力 | 本專案的採用方式 |
 | --- | --- |
-| Domain 契約與值物件檢查 | 文件使用 `AggregateRoot<int>`，以既有序號載入與保存；gRPC 透過唯讀查詢 port 取得文件。訂單快照以不可變集合保存明細，供 `DBA1018`、`DBA1019` 檢查。 |
+| Domain 契約與值物件檢查 | 文件使用 `AggregateRoot<int>`，以既有序號載入與保存。gRPC 透過 `IGetSimpleDocumentUseCase` 取得文件。訂單快照以不可變集合保存明細，供 `APDDD1018`、`APDDD1019` 檢查。 |
 | Application 儲存庫契約 | 訂單、貨運及文件採用 `IAggregateRepository` 的 `FindByIdAsync`／`SaveAsync`。文件用例在新增後回傳序號，更新成功才分派事件。文件、商品與庫存的查詢 port 採用 `IQueryRepository`，回傳查詢 DTO。 |
-| 程序內訊息 | Wolverine 透過 `IDomainEventDispatcher` 分派已儲存的事件。`DBA1011` 檢查同一 handler 是否混合 command 與 query。 |
+| 程序內訊息 | Wolverine 透過 `IDomainEventDispatcher` 分派已儲存的事件。`APDDD1011` 檢查同一 handler 是否混合 command 與 query。 |
+| 外圍專案檢查 | `APDDD1020`、`APDDD1021` 檢查輸出轉接器的公開成員是否暴露持久化型別，以及公開具體類別是否密封。`APDDD1022` 至 `APDDD1024` 檢查 gRPC 入口的持久化存取、物件建立與建構式相依。 |
 | 架構測試範本 | 使用 `ap-boundary-test` 檢查 Domain → Application 及 Application → SampleDb 兩條禁止的直接組件相依。 |
 
-HTTP controller 直接注入 Use Case 介面。七個 Wolverine command／query handler 將訊息轉成相同 Use Case 的輸入，並傳遞取消權杖。`DBA1014` 至 `DBA1017` 在建置時檢查這些邊界、用例契約與相依性。此專案以目前狀態保存聚合，且事件在同一程序處理；事件歷史重播、跨程序訊息與投遞中繼資料目前沒有對應流程。`PageResult<T>` 適用於分頁查詢，此處的查詢按識別碼取得單筆資料。HTTP 回應沿用含追蹤識別碼與 API 版本的 `ApiResponse<T>`。
+HTTP controller 直接注入 Use Case 介面。七個 Wolverine command／query handler 將訊息轉成相同 Use Case 的輸入，並傳遞取消權杖。`APDDD1014` 至 `APDDD1017` 在建置時檢查這些邊界、用例契約與相依性。此專案以目前狀態保存聚合，且事件在同一程序處理。事件歷史重播、跨程序訊息與投遞中繼資料目前沒有對應流程。`PageResult<T>` 適用於分頁查詢，此處的查詢按識別碼取得單筆資料。HTTP 回應沿用含追蹤識別碼與 API 版本的 `ApiResponse<T>`。
 
 新事件會保留 `EventId` 與 UTC `OccurredOn`。讀取缺少這些欄位的舊文件事件時，會在當次反序列化補值。若使用 `EventId` 去重，需保存補值後的資料，才能讓同一筆舊訊息重讀時沿用相同 ID。
 
